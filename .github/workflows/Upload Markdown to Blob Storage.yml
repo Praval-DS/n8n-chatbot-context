@@ -1,0 +1,154 @@
+name: Upload Markdown to Blob Storage
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**.md'
+      - 'markdown/**'  # Add specific paths if needed
+  workflow_dispatch:  # Allows manual triggering
+
+jobs:
+  upload-markdown:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Get all history to detect changed files
+      
+      - name: Get changed markdown files
+        id: changed-files
+        uses: tj-actions/changed-files@v41
+        with:
+          files: |
+            **.md
+      
+      - name: Display changed markdown files
+        if: steps.changed-files.outputs.any_changed == 'true'
+        run: |
+          echo "Changed markdown files:"
+          echo "${{ steps.changed-files.outputs.all_changed_files }}"
+      
+      - name: Azure Login
+        if: steps.changed-files.outputs.any_changed == 'true'
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      
+      - name: Upload markdown files to Blob Storage
+        if: steps.changed-files.outputs.any_changed == 'true'
+        run: |
+          # Set variables
+          STORAGE_ACCOUNT="${{ secrets.AZURE_STORAGE_ACCOUNT }}"
+          CONTAINER_NAME="${{ secrets.AZURE_CONTAINER_NAME }}"
+          
+          # Upload each changed markdown file
+          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
+            echo "Processing $file..."
+            
+            # Extract filename without extension and path
+            filename=$(basename "$file" .md)
+            base_filename=$(basename "$file")
+            
+            # Handle special cases - map specific files to different folders
+            case "$filename" in
+              "n8n_architecture_understanding")
+                target_folder="n8n_infrastructure_setup"
+                ;;
+              *)
+                # Default: folder name is the same as filename (without .md extension)
+                target_folder="$filename"
+                ;;
+            esac
+            
+            # Upload path: <folder_name>/<filename>.md
+            blob_path="${target_folder}/${base_filename}"
+            
+            echo "Uploading to: $blob_path"
+            
+            az storage blob upload \
+              --account-name $STORAGE_ACCOUNT \
+              --container-name $CONTAINER_NAME \
+              --name "$blob_path" \
+              --file "$file" \
+              --overwrite \
+              --auth-mode login
+            
+            echo "✅ Uploaded $file to $blob_path"
+          done
+          
+          echo "🎉 All markdown files uploaded successfully"
+      
+      - name: Trigger Azure AI Search Indexers
+        if: steps.changed-files.outputs.any_changed == 'true'
+        run: |
+          python3 << 'EOF'
+          import requests
+          import os
+          import time
+          
+          print("🔍 Triggering Azure AI Search indexers...")
+          
+          search_service = os.environ.get('SEARCH_SERVICE')
+          api_key = os.environ.get('SEARCH_API_KEY')
+          api_version = "2025-08-01-Preview"
+          
+          
+          indexers = [
+              "idx-aks-nodepool-resize-steps-indexer",
+              "idx-n8n-infra-indexer",
+              "idx-n8n-quickstart-guide-indexer",
+              "idx-n8n-backup-strategy-indexer",
+              "idx-n8n-versioncontrol-indexer",
+              "idx-n8n-fabric-architecture-understanding-indexer",
+              "idx-n8n-fabric-naming-standards-indexer",
+              "idx-n8n-fabric-creating-shortcuts-in-fabric-lakehouse-indexer",
+              "idx-n8n-fabric-ingest-excel-indexer",
+              "idx-n8n-fabric-source-data-indexer",
+              "idx-n8n-fabric-nexus-analytics-indexer"
+          ]
+          
+          headers = {
+              "Content-Type": "application/json",
+              "api-key": api_key
+          }
+          
+          success_count = 0
+          failed_count = 0
+          
+          for indexer in indexers:
+              print(f"\nRunning indexer: {indexer}")
+              url = f"https://{search_service}.search.windows.net/indexers/{indexer}/run?api-version={api_version}"
+              
+              try:
+                  response = requests.post(url, headers=headers)
+                  
+                  if response.status_code in [202, 204]:
+                      print(f"✅ Indexer '{indexer}' triggered successfully (HTTP {response.status_code})")
+                      success_count += 1
+                  else:
+                      print(f"⚠️ Failed to trigger indexer '{indexer}' (HTTP {response.status_code})")
+                      print(f"Response: {response.text}")
+                      failed_count += 1
+              except Exception as e:
+                  print(f"❌ Error triggering indexer '{indexer}': {str(e)}")
+                  failed_count += 1
+              
+              # Small delay between indexer runs
+              time.sleep(2)
+          
+          print(f"\n🎉 Indexer execution complete: {success_count} successful, {failed_count} failed")
+          
+          if failed_count > 0:
+              exit(1)
+          EOF
+        env:
+          SEARCH_SERVICE: ${{ secrets.AZURE_SEARCH_SERVICE_NAME }}
+          SEARCH_API_KEY: ${{ secrets.AZURE_SEARCH_ADMIN_KEY }}
+      
+      - name: Logout from Azure
+        if: always()
+        run: az logout

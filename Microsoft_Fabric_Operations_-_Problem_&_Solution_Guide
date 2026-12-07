@@ -1,0 +1,185 @@
+# Microsoft Fabric Operations – Problem & Solution Guide
+
+## Problem: Uncontrollable Shortcut Transformations (Background Operations)
+
+### Problem Description
+In Microsoft Fabric, Shortcut Transformations run as background operations. When these processes run for extended durations or get stuck, there is no direct option to stop or cancel them individually.
+
+### Key Observations
+- These operations are system-managed background processes
+- They do not expose control hooks for termination
+- They may continue consuming capacity resources indefinitely
+
+### Solution / Workaround
+Since individual termination is not supported:
+- Pause the Fabric Capacity
+- Resume the Fabric Capacity
+
+### Impact Consideration
+- This approach is disruptive, as it impacts all workloads running on that capacity
+- Should be used only when:
+  - Resource contention is critical
+  - Background processes are blocking business-critical workloads
+
+---
+
+## Pause & Resume Fabric Capacity (Step-by-Step)
+
+### Prerequisites
+- You must be a Fabric Capacity Admin or Azure Subscription Owner/Contributor
+- Access to Azure Portal
+
+### Steps
+
+#### Step 1: Open Azure Portal
+- Go to: https://portal.azure.com
+- Login with your credentials
+
+#### Step 2: Navigate to Fabric Capacity
+- Search for "Microsoft Fabric"
+- Click your Fabric Capacity resource
+
+#### Step 3: Open Capacity Overview
+- View:
+  - Status (Active)
+  - Region
+  - SKU (F2, F4, etc.)
+
+#### Step 4: Click “Pause”
+- Click Pause from the top menu
+
+#### Step 5: Confirm Pause Action
+- Click Yes / Confirm
+
+#### Step 6: Verify Status
+- Status changes to **Paused**
+
+#### Step 7: Click “Resume”
+- Click Resume from the same menu
+
+#### Step 8: Confirm Resume Action
+- Click Yes / Confirm
+
+#### Step 9: Verify Active Status
+- Status changes to **Active**
+
+---
+
+## Problem: Long-Running SQL Queries Consuming Resources
+
+### Problem Description
+Long-running queries executed in SQL Analytics Endpoint may consume excessive capacity and degrade performance.
+
+### Analysis Approach
+Admins can monitor active SQL activity using Dynamic Management Views (DMVs).
+
+### DMV Status Types
+- running
+- runnable
+- background
+- rollback
+- sleeping
+
+### SQL Query to Identify Queries
+
+```sql
+SELECT 
+    s.session_id,
+    r.dist_statement_id,
+    s.login_name,
+    r.STATUS,
+    r.start_time,
+    r.command,
+    r.total_elapsed_time / 1000 AS elapsed_seconds,
+    r.total_elapsed_time / 1000 / 60 AS duration_in_minutes,
+    r.total_elapsed_time / 1000 / 60 / 60 AS duration_in_hours
+FROM sys.dm_exec_sessions s
+JOIN sys.dm_exec_requests r 
+    ON s.session_id = r.session_id
+WHERE r.STATUS NOT IN ('sleeping');
+```
+
+### Solution: Terminate Long-Running Queries
+
+```sql
+KILL <session_id>;
+```
+
+### Important Notes
+- Requires Workspace Admin privileges
+- Termination may take time due to transaction rollback
+- Non-admin users:
+  - May have limited visibility
+  - Cannot terminate sessions
+
+---
+
+## Problem: Correlating Capacity Metrics with Backend SQL Queries
+
+### Problem Description
+Users often cannot map:
+- Capacity Metrics App → Operation Id  
+to  
+- Actual SQL query execution
+
+### Root Cause
+- Timing delays
+- Incorrect correlation method
+- Query still running or data not yet available
+
+### Correct Correlation Logic
+
+| Component | Field |
+|----------|------|
+| Capacity Metrics App | Operation Id |
+| SQL Engine | distributed_statement_id |
+
+### Solution: Query Insights
+
+```sql
+SELECT *
+FROM queryinsights.exec_requests_history
+WHERE distributed_statement_id = '{<distributed_statement_id>}';
+```
+
+### Steps to Correlate
+1. Capture Operation Id from Capacity Metrics App
+2. Use it as distributed_statement_id
+3. Retrieve:
+   - Query text
+   - Execution details
+   - Resource usage
+
+### Important Considerations
+- Query Insights latency: 10–15 minutes
+- Best within 24-hour window
+- Running queries may not appear immediately
+
+---
+
+## Problem: Long-Running Pipelines, Dataflows, and Semantic Model Refreshes
+
+### Problem Description
+Operations such as:
+- Pipelines
+- Dataflows Gen2
+- Semantic Model Refreshes  
+may run longer than expected or hang.
+
+### Solution
+- Navigate to Monitor Hub
+- Identify the running operation
+- Click Cancel
+
+### Key Advantage
+- Externally manageable
+- No backend intervention required
+
+---
+
+## Final Summary
+
+- SQL workloads → Controlled via DMVs + KILL  
+- Non-SQL workloads → Managed via Monitor Hub  
+- Cross-layer visibility → Capacity Metrics + Query Insights  
+- Background processes → Capacity-level workaround only  
