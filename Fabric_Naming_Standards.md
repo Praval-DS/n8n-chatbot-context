@@ -294,7 +294,7 @@ A condensed reference sheet for common Fabric asset naming patterns.
 
 | Asset Type | Pattern / Style | Example |
 | --- | --- | --- |
-| Workspace | `WS_{DOMAIN}_{ENV}` (`SCREAMING_SNAKE_CASE`) | `WS_SALESOPS_PROD` |
+| Workspace | `{WorkspaceBaseName} {EnvSuffix?}` with PascalCase base name and documented suffix casing | `SalesOps Dev` |
 | Lakehouse | `LH_{DOMAIN}` (`SCREAMING_SNAKE_CASE`) | `LH_FINANCE` |
 | Lakehouse Tables | `raw_` / `tfm_` / `dim_` / `fact_` + `snake_case` | `fact_sales_orders` |
 | Lakehouse Columns | `snake_case` | `customer_sk`, `order_nk` |
