@@ -63,28 +63,28 @@ This document defines the revised naming standards and best practices for assets
 
 ### Naming Rules <a href="#naming-rules" id="naming-rules"></a>
 
-- **Workspace base name:** Use the workspace base name consistently across all environments. Format the base name in PascalCase across word boundaries. Preserve intentional internal capitalization and approved acronyms in the base name.
-- **Development:** Append `Dev` to the workspace base name, separated by a single space.
-- **UAT:** Append `UAT` to the workspace base name, separated by a single space.
+- **Workspace base name:** Use the workspace base name consistently across all environments. Format the full workspace name in camelCase across word boundaries by lowercasing the initial token and capitalizing subsequent tokens. Preserve intentional internal capitalization and approved acronyms in approved tokens.
+- **Development:** Append `Dev` to the workspace base name with no spaces.
+- **UAT:** Append `UAT` to the workspace base name with no spaces.
 - **Production:** Use only the workspace base name. Do not append `Prod` or `Production`.
-- **Naming consistency:** Preserve approved capitalization and acronyms while applying PascalCase to workspace base-name words; preserve documented suffix casing.
+- **Naming consistency:** Preserve approved capitalization and acronyms while applying camelCase to workspace-name word boundaries; preserve documented suffix casing.
 
 ### Examples of Correct Workspace Names <a href="#examples-of-correct-workspace-names" id="examples-of-correct-workspace-names"></a>
 
 | Environment | Workspace Base Name | Correct Workspace Name |
 |---|---|---|
-| Dev | GTM | `GTM Dev` |
-| UAT | GTM | `GTM UAT` |
-| Prod | GTM | `GTM` |
-| Dev | DQ | `DQ Dev` |
-| UAT | DQ | `DQ UAT` |
-| Prod | DQ | `DQ` |
-| Dev | Source Data | `Source Data Dev` |
-| UAT | Source Data | `Source Data UAT` |
-| Prod | Source Data | `Source Data` |
-| Dev | DC Ops - CH | `DC Ops - CH Dev` |
-| UAT | DC Ops - CH | `DC Ops - CH UAT` |
-| Prod | DC Ops - CH | `DC Ops - CH` |
+| Dev | GTM | `gtmDev` |
+| UAT | GTM | `gtmUAT` |
+| Prod | GTM | `gtm` |
+| Dev | DQ | `dqDev` |
+| UAT | DQ | `dqUAT` |
+| Prod | DQ | `dq` |
+| Dev | Source Data | `sourceDataDev` |
+| UAT | Source Data | `sourceDataUAT` |
+| Prod | Source Data | `sourceData` |
+| Dev | DC Ops CH | `dcOpsCHDev` |
+| UAT | DC Ops CH | `dcOpsCHUAT` |
+| Prod | DC Ops CH | `dcOpsCH` |
 
 **Important:** Environment suffixes are required only for Dev and UAT workspaces. Production workspaces must use the base name without an environment suffix.
 
