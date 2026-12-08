@@ -35,6 +35,7 @@ This document defines the revised naming standards and best practices for assets
 
 - Use environment identifiers in workspace names only, unless a cross-environment export requires an exception.
 - Use `LH_{DOMAIN}` or `LH_{DOMAIN}_{DATA_PRODUCT_OR_PURPOSE}` for Lakehouse names.
+- Use `WH_{DOMAIN}` or `WH_{DOMAIN}_{DATA_PRODUCT_OR_PURPOSE}` for Warehouse names.
 - Use `{source}_{table}` for Bronze tables, for example `sfdc_accounts` or `sap_order_header`.
 - Use `snake_case` for Lakehouse tables, columns, files, and folders.
 
@@ -93,6 +94,12 @@ This document defines the revised naming standards and best practices for assets
 - Style: `SCREAMING_SNAKE_CASE`
 - Pattern: `LH_{DOMAIN}` or `LH_{DOMAIN}_{DATA_PRODUCT_OR_PURPOSE}`
 - Examples: `LH_CDO`, `LH_FINANCE_AP`, `LH_LEASEACTIVITY`
+
+## 5.1 Warehouse Naming <a href="#warehouse-naming" id="warehouse-naming"></a>
+
+- Style: `SCREAMING_SNAKE_CASE`
+- Pattern: `WH_{DOMAIN}` or `WH_{DOMAIN}_{DATA_PRODUCT_OR_PURPOSE}`
+- Examples: `WH_CDO`, `WH_FINANCE_AP`, `WH_LEASEACTIVITY`
 
 ## 6. Lakehouse Objects (Tables, Columns, Files, Folders) <a href="#lakehouse-objects" id="lakehouse-objects"></a>
 
@@ -296,6 +303,7 @@ A condensed reference sheet for common Fabric asset naming patterns.
 | --- | --- | --- |
 | Workspace | `{WorkspaceBaseName} {EnvSuffix?}` with PascalCase base name and documented suffix casing | `SalesOps Dev` |
 | Lakehouse | `LH_{DOMAIN}` (`SCREAMING_SNAKE_CASE`) | `LH_FINANCE` |
+| Warehouse | `WH_{DOMAIN}` (`SCREAMING_SNAKE_CASE`) | `WH_FINANCE` |
 | Lakehouse Tables | `raw_` / `tfm_` / `dim_` / `fact_` + `snake_case` | `fact_sales_orders` |
 | Lakehouse Columns | `snake_case` | `customer_sk`, `order_nk` |
 | Lakehouse Files/Folders | `snake_case` | `raw_sales_orders/`, `customer_dim_20240801.parquet` |
