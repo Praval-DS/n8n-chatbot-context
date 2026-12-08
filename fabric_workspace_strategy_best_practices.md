@@ -124,7 +124,7 @@ Follow the steps below to request access to a Fabric workspace:
 
 1. **Contact the Workspace Owner:** Share the workspace name, users' business email addresses, business justification, and the required access level.
 2. **Determine the Appropriate Access Level:** The workspace owner reviews the request and identifies the appropriate security group based on the user's responsibilities and access requirements.
-3. **Submit a ServiceNow Request:** The workspace owner raises a ServiceNow ticket requesting that the specified users be added to the appropriate Microsoft Entra security group. Use the existing security group associated with the workspace.
+3. **Grant Access Through the Existing Workspace Access Model:** The workspace owner adds the user to the appropriate existing Microsoft Entra security group for the workspace. Do not assign users directly to the Fabric workspace.
 
 ### 2. Access Levels and Security Groups
 
@@ -153,9 +153,9 @@ The workspace owner should include the following details when submitting the acc
 - Business justification for the access request.
 - Any additional data access requirements, including Lakehouse, Warehouse, SQL endpoint, or shortcut access, where applicable.
 
-### 4. Accessing the Workspace After Approval
+### 4. Accessing the Workspace After Access Is Granted
 
-Once the ServiceNow request has been fulfilled and the user has been added to the appropriate security group:
+Once the workspace owner has added the user to the appropriate security group:
 
 1. Sign in to Microsoft Fabric using your organizational account.
 2. Navigate to the requested workspace and verify that you can access it.
@@ -165,9 +165,9 @@ Once the ServiceNow request has been fulfilled and the user has been added to th
 ### 5. Important Notes and Considerations
 
 - **Workspace ownership:** The Workspace Agent initially adds the designated workspace owner to the Member security group and assigns them ownership of all three security groups (Member, Contributor, and Viewer).
-- **Additional user access:** All subsequent user access requests must be initiated by the designated workspace owner through ServiceNow.
+- **Additional user access:** All subsequent user access requests must be coordinated by the designated workspace owner using the existing workspace access model.
 - **Least-privilege access:** The workspace owner should select the minimum access level necessary for the user's responsibilities.
-- **Existing workspaces:** Older workspaces may follow different security group naming conventions. Always confirm the exact Entra security group name with the workspace owner before submitting a ServiceNow request.
+- **Existing workspaces:** Older workspaces may follow different security group naming conventions. Always confirm the exact Entra security group name with the workspace owner before granting access.
 - **Workspace-specific access:** Access to one Fabric workspace does not automatically provide access to other workspaces or all underlying data sources.
 - **Additional data permissions:** Workspace access and data-level permissions are separate considerations. Any additional requirements for Lakehouse tables, Warehouse objects, SQL endpoints, or shortcut-based data access should be explicitly included in the request and coordinated with the relevant data owner.
 
