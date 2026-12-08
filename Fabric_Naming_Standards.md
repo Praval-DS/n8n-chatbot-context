@@ -69,6 +69,7 @@ This document defines the revised naming standards and best practices for assets
 - **UAT:** Append `UAT` to the workspace base name with no spaces.
 - **Production:** Use only the workspace base name. Do not append `Prod` or `Production`.
 - **Naming consistency:** Preserve approved capitalization and acronyms while applying camelCase to workspace-name word boundaries; preserve documented suffix casing.
+- **Individual developer workspaces:** Use the pattern `ind{FirstInitial}{LastName}Dev` with no spaces. The prefix `ind` must be lowercase to match the workspace camelCase rule. Capitalize the developer's first initial and the first letter of the last name, then append `Dev`.
 
 ### Examples of Correct Workspace Names <a href="#examples-of-correct-workspace-names" id="examples-of-correct-workspace-names"></a>
 
@@ -86,8 +87,13 @@ This document defines the revised naming standards and best practices for assets
 | Dev | DC Ops CH | `dcOpsCHDev` |
 | UAT | DC Ops CH | `dcOpsCHUAT` |
 | Prod | DC Ops CH | `dcOpsCH` |
+| Dev | Ind JBenton | `indJBentonDev` |
+| Dev | Ind KClarke | `indKClarkeDev` |
+| Dev | Ind LMurphy | `indLMurphyDev` |
 
 **Important:** Environment suffixes are required only for Dev and UAT workspaces. Production workspaces must use the base name without an environment suffix.
+
+**Note:** Individual developer workspaces are development-only and therefore always end in `Dev`.
 
 ## 5. Lakehouse Naming <a href="#lakehouse-naming" id="lakehouse-naming"></a>
 
@@ -301,7 +307,7 @@ A condensed reference sheet for common Fabric asset naming patterns.
 
 | Asset Type | Pattern / Style | Example |
 | --- | --- | --- |
-| Workspace | `{WorkspaceBaseName} {EnvSuffix?}` with PascalCase base name and documented suffix casing | `SalesOps Dev` |
+| Workspace | Standard: `workspaceBaseName` + `Dev`/`UAT` or base name only for Prod; Individual developer: `ind{FirstInitial}{LastName}Dev` | `sourceDataDev`, `indJBentonDev` |
 | Lakehouse | `LH_{DOMAIN}` (`SCREAMING_SNAKE_CASE`) | `LH_FINANCE` |
 | Warehouse | `WH_{DOMAIN}` (`SCREAMING_SNAKE_CASE`) | `WH_FINANCE` |
 | Lakehouse Tables | `raw_` / `tfm_` / `dim_` / `fact_` + `snake_case` | `fact_sales_orders` |
